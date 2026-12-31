@@ -66,6 +66,7 @@ const {
   remainingDurability
 } = require('./lib/panel-commands')
 const { formatRelayLine, formatPrivateMessage } = require('./lib/relay-format')
+const { createMissionRunner } = require('./lib/tintin_mission-runner')
 
 // ------------------------------------------------------------- config
 const MC_HOST = 'mc.hvnbd.net'
@@ -1333,7 +1334,19 @@ process.on('SIGTERM', () => {
   process.exit(0)
 })
 
+// Daily missions (crops 09:00, fishing 10:00, claim 20:00 Asia/Dhaka).
+// Existing digging/panel/login-logout features are untouched; missions
+// skip the day when busy/offline/logged-out. Return: /home afk.
+const missions = createMissionRunner({
+  getBot: () => bot,
+  isLoggedOut: () => loggedOut,
+  username: 'Tintin',
+  log,
+  notify: (msg) => sendToDiscord(msg)
+})
+
 if (require.main === module) {
+  missions.start()
   startDiscord()
   startBot()
 }
